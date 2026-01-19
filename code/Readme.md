@@ -1,0 +1,3 @@
+This package contains the source code for data processing, training, and evaluation. Due to the submission size limit, we do **not** include the fine-tuned model checkpoints or intermediate artifacts (which are tens to hundreds of GB). We will release the full set of trained weights/checkpoints and related large files in our anonymous repository:
+
+https://anonymous.4open.science/r/NL-PDDL-Bench-BF76
