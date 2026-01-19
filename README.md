@@ -1,7 +1,7 @@
 # NL-PDDL-Bench: Planner-in-the-Loop Optimization for Executable Planning Specifications
 
 This repository accompanies our work **“Benchmarking and Improving PDDL Formalization Ability of Large Language Models with Planner-in-the-Loop Feedback.”**  
-We study natural-language-to-PDDL problem specification generation under strict symbolic planning semantics, and propose a **planner-in-the-loop (PITL)** framework that systematically improves executability and plan-level correctness using validator and planner diagnostics.
+We study natural-language-to-PDDL problem specification generation under strict symbolic planning semantics, and propose a **planner-in-the-loop** framework that systematically improves executability and plan-level correctness using validator and planner diagnostics.
 
 ---
 
