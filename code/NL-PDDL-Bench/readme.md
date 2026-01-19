@@ -1,8 +1,8 @@
 # NL-PDDL-Bench Code (Baseline & Planner-in-the-Loop)
 
-This folder contains the **codebase** used in our paper for running **baseline** and **planner-in-the-loop** experiments on **NL-PDDL-Bench**. We place a strong emphasis on **reproducibility**: the repository provides end-to-end scripts to (i) generate model outputs, (ii) validate/solve them with a fixed classical planning toolchain (**Fast Downward**), and (iii) compute the planner-grounded metrics reported in the paper.
+This folder contains the **codebase** used in our paper for running **baseline** and **planner-in-the-loop** experiments on **NL-PDDL-Bench**. We place a strong emphasis on **reproducibility**: the repository provides end-to-end scripts to generate model outputs, validate and solve them with a fixed classical planning toolchain (**Fast Downward**), and compute the planner-grounded metrics reported in the paper.
 
-During the **double-blind** review stage, we release the code required to reproduce the *evaluation pipeline* and *planner-in-the-loop inference-time repair* behavior. To avoid prematurely disclosing identifying implementation details, we **do not yet release fine-tuned model weights** and the **full, exact hyperparameter configuration files** used for SFT/DPO training. Upon acceptance, we will release (a) the fine-tuned checkpoints and (b) complete training configs (including all hyperparameters and exact command lines) to enable byte-level reproducibility. This staged release policy is only for preserving anonymity; it is not intended to limit reproduction.
+During the **double-blind** review stage, we release the code required to reproduce the evaluation pipeline and the planner-in-the-loop inference-time repair behavior. To avoid prematurely disclosing identifying implementation details, we do not yet release fine-tuned model weights or the full exact hyperparameter configuration files used for SFT and DPO training. Upon acceptance, we will release fine-tuned checkpoints and complete training configs including all hyperparameters and exact command lines to enable byte-level reproducibility. This staged release policy is only for preserving anonymity and is not intended to limit reproduction.
 
 ---
 
@@ -16,18 +16,18 @@ NL-PDDL-Bench/
     deepseek-code-v2/  deepseek-r1/  gemma3/  glm4.1v/  gpt-oss/  llama3.1/  qwen2.5/  qwen3/
 ```
 
-Each model folder contains scripts/configs for running the corresponding setting. The PITL folder additionally includes inference-time repair with planner feedback and iterative retries.
+Each model folder contains scripts and configs for running the corresponding setting. The planner-in-the-loop folder additionally includes inference-time repair with planner feedback and iterative retries.
 
 ---
 
 ## Requirements
 
-### Fast Downward (Planner / Validator)
+### Fast Downward (Planner and Validator)
 
 We use **Fast Downward** as the classical planner and validator backend.
 
-- Set `FD_ROOT` to your Fast Downward root directory
-- Make sure the planner is built and runnable from that path
+- Set `FD_ROOT` to your Fast Downward root directory  
+- Make sure the planner is built and runnable from that path  
 
 ### Python Environment
 
@@ -39,21 +39,21 @@ pip install -r requirements.txt
 
 ---
 
-## Data Paths (Expected by Scripts)
+## Data Paths Expected by Scripts
 
 Please adapt the following paths to your environment:
 
-- `TEST_JSONL`: evaluation instances in JSONL format
-- `DATA_ROOT`: PDDL generators / domain assets for evaluation
-- `FD_ROOT`: Fast Downward root
-- `OUT_ROOT`: output folder for generations + planner logs
-- `BASE_MODEL`: your model checkpoint / merged model directory
+- `TEST_JSONL` evaluation instances in JSONL format  
+- `DATA_ROOT` PDDL generators and domain assets for evaluation  
+- `FD_ROOT` Fast Downward root  
+- `OUT_ROOT` output folder for generations and planner logs  
+- `BASE_MODEL` your model checkpoint or merged model directory  
 
 ---
 
-## Run: Planner-in-the-Loop (PITL) Inference + Repair
+## Run: Planner-in-the-Loop Inference and Repair
 
-> Minimal example: generation + validation + iterative repair (`--max_retries 5`)
+Minimal example for generation, validation, and iterative repair
 
 ```bash
 python finetune_test/test_gpt_oss_feedback.py \
@@ -72,9 +72,9 @@ python finetune_test/test_gpt_oss_feedback.py \
 
 ---
 
-## Run: Baseline (No PITL Repair)
+## Run: Baseline
 
-> Same pipeline, but disable iterative repair (`--max_retries 0`)
+Same pipeline but disable iterative repair
 
 ```bash
 python <BASELINE_SCRIPT>.py \
@@ -90,46 +90,48 @@ python <BASELINE_SCRIPT>.py \
 
 ---
 
-## Key Arguments (Quick Explanation)
+## Key Arguments
 
-### Planner / Verification
+### Planner and Verification
+
 - `--fd_root`  
-  Path to **Fast Downward** (used for validation + solving).
-- `--fd_timeout_s`  
-  Planner timeout (seconds) per instance. Higher is safer but slower.
+  Path to **Fast Downward** used for validation and solving
 
-### PITL Repair Behavior
+- `--fd_timeout_s`  
+  Planner timeout in seconds per instance
+
+### Planner-in-the-Loop Behavior
+
 - `--max_retries`  
-  Maximum number of planner-guided repair attempts.  
-  - `0` = **baseline** (no repair)  
-  - `>0` = **planner-in-the-loop** with iterative repair traces
+  Maximum number of planner-guided repair attempts  
+  Use `0` for baseline and a positive number for planner-in-the-loop
 
 ### Generation Budget
-- `--max_context_tokens`  
-  Context window budget (input + prompt).  
-- `--max_new_tokens`  
-  Maximum tokens generated per attempt.
-- `--total_token_budget`  
-  Hard cap for *context + generation* (useful for controlling runtime & memory).
 
-### Reproducibility
+- `--max_context_tokens`  
+  Context window budget for input and prompt
+
+- `--max_new_tokens`  
+  Maximum tokens generated per attempt
+
+- `--total_token_budget`  
+  Hard cap for context and generation combined
+
+### Reproducibility and Logging
+
 - `--seed`  
-  Fixes randomness for decoding / sampling (when applicable), improving run-to-run consistency.
+  Fixes randomness in decoding when applicable
+
 - `--out_root`  
-  All intermediate artifacts are logged here (raw model outputs, planner logs, retry traces).
+  Saves all intermediate artifacts including raw outputs, planner logs, and retry traces
 
 ---
 
-## (Staged Release) Finetuning Recipes: SFT + DPO
+## Staged Release: Finetuning Recipes (SFT and DPO)
 
-During double-blind review, we provide the **code paths** to run finetuning, while postponing the release of:
+During double-blind review, we provide the code paths to run finetuning while postponing the release of fine-tuned checkpoints and full training hyperparameter configs. Upon acceptance, we will publish both to support full reproducibility.
 
-- fine-tuned checkpoints
-- full hyperparameter configs (exact training command lines)
-
-Upon acceptance, we will publish both to support **full reproducibility**.
-
-### SFT (Distributed, Skeleton Command)
+### SFT Skeleton Command
 
 ```bash
 python -m torch.distributed.run \
@@ -140,7 +142,7 @@ python -m torch.distributed.run \
   --output_dir <SFT_OUT_DIR>
 ```
 
-### DPO (Swift RLHF, Skeleton Command)
+### DPO Skeleton Command
 
 ```bash
 swift rlhf --rlhf_type dpo \
@@ -155,8 +157,8 @@ swift rlhf --rlhf_type dpo \
 
 We aim to make reproduction straightforward:
 
-- All evaluation uses a fixed classical planning backend (Fast Downward)
-- Outputs and planner logs are fully saved under `OUT_ROOT`
-- PITL repair traces are preserved for debugging and analysis
+- All evaluation uses a fixed classical planning backend  
+- Outputs and planner logs are saved under `OUT_ROOT`  
+- Planner-in-the-loop repair traces are preserved for debugging and analysis  
 
-If you hit OOM, consider reducing `--max_new_tokens` / `--max_context_tokens`, or lowering `--total_token_budget`.
+If you hit OOM, reduce `--max_new_tokens` or `--max_context_tokens`, or lower `--total_token_budget`.
